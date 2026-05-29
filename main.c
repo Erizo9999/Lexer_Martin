@@ -1,7 +1,7 @@
 #include <stdio.h>
+#include <string.h>
 #include "lexer.h"
 
-// Función auxiliar para convertir el enum en un texto legible
 const char* obtener_nombre_tipo(TipoToken tipo) {
     switch (tipo) {
         case TOKEN_EOF:           return "FIN_DE_ARCHIVO (EOF)";
@@ -16,25 +16,35 @@ const char* obtener_nombre_tipo(TipoToken tipo) {
 }
 
 int main() {
-    // Podés cambiar esta cadena de texto por la operación que quieras probar
-    const char *codigo = "123 + 456 * 78 / 2 - 9";
-    const char *ptr = codigo;
+    char entrada[1024]; // Espacio en memoria para guardar tu texto
     Token token;
 
-    printf("--- Iniciando Analizador Léxico ---\n");
-    printf("Texto a analizar: \"%s\"\n\n", codigo);
+    printf("--- Analizador Léxico Interactivo ---\n");
+    printf("Escribí tu expresión matemática y presioná Enter:\n> ");
 
-    // Bucle principal: pide tokens hasta que se termine el texto
+    // Lee la línea de texto que ingresa el usuario por teclado (stdin)
+    if (fgets(entrada, sizeof(entrada), stdin) == NULL) {
+        printf("Error al leer la entrada.\n");
+        return 1;
+    }
+
+    // fgets conserva el salto de línea '\n' al final; lo eliminamos para que quede limpio
+    entrada[strcspn(entrada, "\n")] = '\0';
+
+    const char *ptr = entrada;
+
+    printf("\n--- Resultados del Análisis ---\n");
+
+    // Bucle principal: procesa los tokens de la cadena ingresada
     do {
         token = obtener_siguiente_token(&ptr);
         
-        printf("[Token Detectado] -> Tipo: %-23s | Texto: '%s'\n", 
+        printf("[Token] -> Tipo: %-23s | Texto: '%s'\n", 
                obtener_nombre_tipo(token.tipo), 
                token.valor);
 
     } while (token.tipo != TOKEN_EOF);
 
-    printf("\n--- Análisis Finalizado con Éxito ---\n");
+    printf("--------------------------------\n");
     return 0;
 }
-
